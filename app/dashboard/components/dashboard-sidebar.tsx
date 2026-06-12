@@ -1,30 +1,37 @@
 'use client';
 
+import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 const navItems = [
   { href: '/dashboard', label: 'Resumen' },
   { href: '/dashboard/security', label: 'Seguridad' },
   { href: '#', label: 'Usuarios' },
   { href: '#', label: 'Sesiones' },
-  { href: '#', label: 'Ajustes' },
+  { href: '#', label: 'Ajustes' }
 ];
 
 export function DashboardSidebar() {
+  const router = useRouter();
   const pathname = usePathname();
+  const handleSignOut = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.refresh(); // redirect to login page
+        }
+      }
+    });
+  };
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col border-r border-zinc-200 bg-white px-4 py-6 dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mb-8 px-2">
-        <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-          Admin
-        </p>
-        <p className="mt-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-          Dashboard
-        </p>
+    <aside className='flex w-56 shrink-0 flex-col border-r border-zinc-200 bg-white px-4 py-6 dark:border-zinc-800 dark:bg-zinc-950'>
+      <div className='mb-8 px-2'>
+        <p className='text-xs font-medium uppercase tracking-wider text-zinc-500'>Admin</p>
+        <p className='mt-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50'>Dashboard</p>
       </div>
-      <nav className="flex flex-col gap-1">
+      <nav className='flex flex-col gap-1'>
         {navItems.map((item) => {
           const isActive = pathname === item.href;
 
@@ -43,22 +50,23 @@ export function DashboardSidebar() {
           );
         })}
       </nav>
-      <div className="mt-auto border-t border-zinc-200 pt-4 dark:border-zinc-800">
+      <div className='mt-auto border-t border-zinc-200 pt-4 dark:border-zinc-800'>
         <Link
-          href="/"
-          className="block rounded-lg px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+          href='/'
+          className='block rounded-lg px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50'
         >
           Volver al inicio
         </Link>
         <Link
-          href="/auth/login"
-          className="mt-1 block rounded-lg px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+          href='/auth/login'
+          className='mt-1 block rounded-lg px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50'
         >
           Iniciar sesión
         </Link>
         <button
-          type="button"
-          className="mt-2 block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+          onClick={handleSignOut}
+          type='button'
+          className='mt-2 block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50'
         >
           Sign Out
         </button>
